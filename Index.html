@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe με Προσαρμοσμένο Φόντο</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            background-size: cover;
+            background-position: center;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: background-image 0.5s ease;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .overlay {
+            background-color: rgba(255, 255, 255, 0.92);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+            width: 100%;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: 2.5rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .instructions {
+            margin-bottom: 20px;
+            color: #555;
+            line-height: 1.6;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .instructions h2 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 12px;
+            margin: 25px auto;
+            max-width: 350px;
+        }
+
+        .cell {
+            width: 100%;
+            aspect-ratio: 1;
+            background-color: #f8f9fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border: 2px solid #ddd;
+        }
+
+        .cell:hover {
+            background-color: #e9ecef;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .cell.x {
+            color: #e74c3c;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .cell.o {
+            color: #3498db;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .cell.winner {
+            background-color: #ffeaa7;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .status {
+            margin: 20px 0;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #2c3e50;
+            min-height: 2rem;
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .player-score {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .player-score span {
+            font-size: 1.8rem;
+            color: #2c3e50;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 1rem;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            background-color: #1a252f;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+
+        #shareBtn {
+            background-color: #27ae60;
+        }
+
+        #shareBtn:hover {
+            background-color: #219653;
+        }
+
+        #resetBgBtn {
+            background-color: #e74c3c;
+        }
+
+        #resetBgBtn:hover {
+            background-color: #c0392b;
+        }
+
+        .file-input-container {
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .file-input-container input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-label {
+            display: inline-block;
+            padding: 12px 20px;
+            background-color: #3498db;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .file-input-label:hover {
+            background-color: #2980b9;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .footer {
+            margin-top: 20px;
+            color: #fff;
+            font-size: 0.9rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* Responsive design */
+        @media (max-width: 600px) {
+            .overlay {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .cell {
+                font-size: 2.5rem;
+            }
+            
+            .status {
+                font-size: 1.2rem;
+            }
+            
+            button {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="overlay">
+            <h1>Tic-Tac-Toe</h1>
+            
+            <div class="instructions">
+                <h2>Οδηγίες Χρήσης:</h2>
+                <ol>
+                    <li>Προσθήκη φωτογραφίας φόντου: Χρησιμοποίησε το κουμπί "Επιλογή Φωτογραφίας"</li>
+                    <li>Παίξε με δύο παίκτες στον ίδιο φορητό υπολογιστή</li>
+                    <li>Ο παίκτης X ξεκινά πρώτος - κάνε κλικ σε ένα κελί για να τοποθετήσεις το σύμβολό σου</li>
+                    <li>Στόχος: να βάλεις τρία ίδια σύμβολα σε μια σειρά (οριζόντια, κάθετα ή διαγώνια)</li>
+                    <li>Μπορείς να μοιραστείς το παιχνίδι με το κουμπί "Κοινή Χρήση"</li>
+                </ol>
+            </div>
+            
+            <div class="file-input-container">
+                <label for="backgroundInput" class="file-input-label">Επιλογή Φωτογραφίας Φόντου</label>
+                <input type="file" id="backgroundInput" accept="image/*">
+                <button id="resetBgBtn" class="hidden">Αφαίρεση Φόντου</button>
+            </div>
+            
+            <div class="scoreboard">
+                <div class="player-score">
+                    <div>Παίκτης X</div>
+                    <span id="scoreX">0</span>
+                </div>
+                <div class="player-score">
+                    <div>Ισοπαλίες</div>
+                    <span id="scoreDraw">0</span>
+                </div>
+                <div class="player-score">
+                    <div>Παίκτης O</div>
+                    <span id="scoreO">0</span>
+                </div>
+            </div>
+            
+            <div class="status" id="status">Παίζει ο X</div>
+            
+            <div class="board" id="board">
+                <div class="cell" data-index="0"></div>
+                <div class="cell" data-index="1"></div>
+                <div class="cell" data-index="2"></div>
+                <div class="cell" data-index="3"></div>
+                <div class="cell" data-index="4"></div>
+                <div class="cell" data-index="5"></div>
+                <div class="cell" data-index="6"></div>
+                <div class="cell" data-index="7"></div>
+                <div class="cell" data-index="8"></div>
+            </div>
+            
+            <div class="controls">
+                <button id="restartBtn">Νέο Παιχνίδι</button>
+                <button id="shareBtn">Κοινή Χρήση</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Δημιουργήθηκε για εσάς - Παίζει offline & μπορείτε να το μοιραστείτε!
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Στοιχεία DOM
+            const board = document.getElementById('board');
+            const cells = document.querySelectorAll('.cell');
+            const status = document.getElementById('status');
+            const restartBtn = document.getElementById('restartBtn');
+            const shareBtn = document.getElementById('shareBtn');
+            const backgroundInput = document.getElementById('backgroundInput');
+            const resetBgBtn = document.getElementById('resetBgBtn');
+            const scoreX = document.getElementById('scoreX');
+            const scoreO = document.getElementById('scoreO');
+            const scoreDraw = document.getElementById('scoreDraw');
+            
+            // Μεταβλητές παιχνιδιού
+            let currentPlayer = 'X';
+            let gameState = ['', '', '', '', '', '', '', '', ''];
+            let gameActive = true;
+            let scores = { X: 0, O: 0, draw: 0 };
+            
+            // Συνθήκες νίκης
+            const winningConditions = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // οριζόντια
+                [0, 3, 6], [1, 4, 7], [2, 5, 8], // κάθετα
+                [0, 4, 8], [2, 4, 6]             // διαγώνια
+            ];
+            
+            // Εκκίνηση παιχνιδιού
+            function initGame() {
+                cells.forEach(cell => {
+                    cell.addEventListener('click', handleCellClick);
+                });
+                
+                restartBtn.addEventListener('click', restartGame);
+                shareBtn.addEventListener('click', shareGame);
+                backgroundInput.addEventListener('change', handleBackgroundUpload);
+                resetBgBtn.addEventListener('click', resetBackground);
+                
+                // Φόρτωση αποθηκευμένων scores
+                const savedScores = localStorage.getItem('tictactoeScores');
+                if (savedScores) {
+                    scores = JSON.parse(savedScores);
+                    updateScoreboard();
+                }
+            }
+            
+            // Χειρισμός κλικ σε κελί
+            function handleCellClick(event) {
+                const cell = event.target;
+                const index = parseInt(cell.getAttribute('data-index'));
+                
+                if (gameState[index] !== '' || !gameActive) return;
+                
+                gameState[index] = currentPlayer;
+                cell.textContent = currentPlayer;
+                cell.classList.add(currentPlayer.toLowerCase());
+                
+                if (checkWin()) {
+                    highlightWinningCells();
+                    status.textContent = `Νίκησε ο ${currentPlayer}!`;
+                    scores[currentPlayer]++;
+                    updateScoreboard();
+                    saveScores();
+                    gameActive = false;
+                    return;
+                }
+                
+                if (checkDraw()) {
+                    status.textContent = 'Ισοπαλία!';
+                    scores.draw++;
+                    updateScoreboard();
+                    saveScores();
+                    gameActive = false;
+                    return;
+                }
+                
+                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                status.textContent = `Παίζει ο ${currentPlayer}`;
+            }
+            
+            // Έλεγχος για νίκη
+            function checkWin() {
+                return winningConditions.some(condition => {
+                    return condition.every(index => {
+                        return gameState[index] === currentPlayer;
+                    });
+                });
+            }
+            
+            // Επισήμανση κερδισμένων κελιών
+            function highlightWinningCells() {
+                winningConditions.forEach(condition => {
+                    const isWinning = condition.every(index => {
+                        return gameState[index] === currentPlayer;
+                    });
+                    
+                    if (isWinning) {
+                        condition.forEach(index => {
+                            cells[index].classList.add('winner');
+                        });
+                    }
+                });
+            }
+            
+            // Έλεγχος για ισοπαλία
+            function checkDraw() {
+                return gameState.every(cell => cell !== '');
+            }
+            
+            // Επανεκκίνηση παιχνιδιού
+            function restartGame() {
+                currentPlayer = 'X';
+                gameState = ['', '', '', '', '', '', '', '', ''];
+                gameActive = true;
+                status.textContent = `Παίζει ο ${currentPlayer}`;
+                
+                cells.forEach(cell => {
+                    cell.textContent = '';
+                    cell.classList.remove('x', 'o', 'winner');
+                });
+            }
+            
+            // Ενημέρωση scoreboard
+            function updateScoreboard() {
+                scoreX.textContent = scores.X;
+                scoreO.textContent = scores.O;
+                scoreDraw.textContent = scores.draw;
+            }
+            
+            // Αποθήκευση scores
+            function saveScores() {
+                localStorage.setItem('tictactoeScores', JSON.stringify(scores));
+            }
+            
+            // Επαναφορά scores
+            function resetScores() {
+                scores = { X: 0, O: 0, draw: 0 };
+                updateScoreboard();
+                saveScores();
+            }
+            
+            // Κοινή χρήση παιχνιδιού
+            function shareGame() {
+                if (navigator.share) {
+                    navigator.share({
+                        title: 'Tic-Tac-Toe Παιχνίδι',
+                        text: 'Παίξτε αυτό το awesome παιχνίδι Tic-Tac-Toe!',
+                        url: window.location.href
+                    })
+                    .then(() => console.log('Επιτυχής κοινή χρήση'))
+                    .catch(error => console.log('Σφάλμα κοινής χρήσης:', error));
+                } else {
+                    alert('Για να μοιραστείτε το παιχνίδι, χρησιμοποιήστε την εφαρμογή κοινής χρήσης του κινητού σας ή αντιγράψτε τον σύνδεσμο.');
+                }
+            }
+            
+            // Χειρισμός φόρτωσης φόντου
+            function handleBackgroundUpload(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                if (!file.type.match('image.*')) {
+                    alert('Παρακαλώ επιλέξτε μια εικόνα.');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.body.style.backgroundImage = `url(${e.target.result})`;
+                    resetBgBtn.classList.remove('hidden');
+                    
+                    // Αποθήκευση στη local storage
+                    localStorage.setItem('backgroundImage', e.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            // Επαναφορά φόντου
+            function resetBackground() {
+                document.body.style.backgroundImage = '';
+                resetBgBtn.classList.add('hidden');
+                localStorage.removeItem('backgroundImage');
+                backgroundInput.value = '';
+            }
+            
+            // Φόρτωση αποθηκευμένου φόντου
+            function loadBackground() {
+                const savedBackground = localStorage.getItem('backgroundImage');
+                if (savedBackground) {
+                    document.body.style.backgroundImage = `url(${savedBackground})`;
+                    resetBgBtn.classList.remove('hidden');
+                }
+            }
+            
+            // Εκκίνηση
+            initGame();
+            loadBackground();
+        });
+    </script>
+</body>
+</html>
